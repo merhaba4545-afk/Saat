@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Jcar X Saat | Pro Kokpit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=JetBrains+Mono:wght@100;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff004c; /* Yarış kırmızısı */
+            --bg: #000000;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --border: rgba(255, 0, 76, 0.2);
+            --text-main: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--bg); color: var(--text-main);
+            font-family: 'Orbitron', sans-serif;
+            overflow: hidden; touch-action: manipulation;
+        }
+
+        /* --- ARKA PLAN SİSTEMİ (IZGARA) --- */
+        .background-engine {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(rgba(255, 0, 76, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 76, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .x-glow {
+            position: absolute; width: 150%; height: 150%;
+            background: radial-gradient(circle at center, rgba(255, 0, 76, 0.1) 0%, transparent 70%);
+            top: -25%; left: -25%; animation: pulse-bg 8s infinite alternate;
+        }
+
+        @keyframes pulse-bg { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.1); opacity: 0.8; } }
+
+        /* --- HUD PANELLERİ --- */
+        .panel {
+            position: fixed; width: 20vh; height: 20vh;
+            border: 2px solid var(--border);
+            overflow: hidden; opacity: 0; pointer-events: none;
+            transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 1; clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+        }
+
+        .panel img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.5) contrast(1.1); }
+        .panel.active { opacity: 0.9; transform: scale(1); pointer-events: auto; }
+
+        .p-tl { top: 5%; left: 5%; transform: translate(-50px, -50px); }
+        .p-tr { top: 5%; right: 5%; transform: translate(50px, -50px); }
+        .p-bl { bottom: 5%; left: 5%; transform: translate(-50px, 50px); }
+        .p-br { bottom: 5%; right: 5%; transform: translate(50px, 50px); }
+        .panel.active { transform: translate(0,0); }
+
+        /* --- ANA ARAYÜZ --- */
+        .interface {
+            position: relative; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 10; padding: 20px;
+        }
+
+        .step { display: none; width: 100%; max-width: 480px; text-align: center; }
+        .step.active { display: flex; flex-direction: column; animation: jcar-reveal 0.8s forwards; }
+
+        @keyframes jcar-reveal { from { opacity: 0; letter-spacing: 20px; transform: scale(1.1); filter: blur(10px); } to { opacity: 1; letter-spacing: 2px; transform: scale(1); filter: blur(0); } }
+
+        /* --- KONTROLLER --- */
+        .j-input {
+            background: var(--card-bg); border: 1px solid var(--border);
+            color: #fff; padding: 20px; font-family: 'Orbitron';
+            font-size: 1.5rem; width: 100%; text-align: center; outline: none;
+            margin-bottom: 20px; backdrop-filter: blur(15px);
+            clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+        }
+
+        .j-btn {
+            background: var(--accent); color: #fff; border: none;
+            padding: 25px; border-radius: 0; font-family: 'Orbitron';
+            font-weight: 900; letter-spacing: 5px; cursor: pointer;
+            clip-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%);
+            transition: 0.3s; margin-bottom: 15px; text-transform: uppercase;
+        }
+
+        .j-btn:hover { background: #fff; color: var(--accent); transform: skewX(-5deg); }
+        .j-btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+
+        /* --- SAYAÇ --- */
+        .x-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(3.5rem, 20vw, 12rem);
+            font-weight: 100; margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 0, 76, 0.5);
+            color: #fff;
+        }
+
+        .x-badge {
+            font-size: 0.6rem; letter-spacing: 4px; color: var(--accent);
+            border: 1px solid var(--accent); padding: 5px 15px;
+            display: inline-block; margin-bottom: 20px; text-transform: uppercase;
+        }
+
+        .danger { animation: glitch 0.2s infinite; color: #ff004c; }
+        @keyframes glitch { 0% { transform: translate(2px); } 50% { transform: translate(-2px); } 100% { transform: translate(0); } }
+
+        .audio-ctrl { position: fixed; bottom: 20px; left: 20px; background: none; border: 1px solid var(--border); color: #888; padding: 10px; font-size: 10px; cursor: pointer; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="background-engine"><div class="x-glow"></div></div>
+
+    <div id="p-tl" class="panel p-tl"><img id="img-tl" src=""></div>
+    <div id="p-tr" class="panel p-tr"><img id="img-tr" src=""></div>
+    <div id="p-bl" class="panel p-bl"><img id="img-bl" src=""></div>
+    <div id="p-br" class="panel p-br"><img id="img-br" src=""></div>
+
+    <button class="audio-ctrl" onclick="toggleRain()" id="rBtn">ÇEVRE SESİ: KAPALI</button>
+
+    <div class="interface">
+        
+        <div id="step0" class="step active">
+            <div class="x-badge">JCAR X-MOTOR V.1</div>
+            <h1 style="font-size: 3rem; margin: 0 0 40px; font-weight: 900; font-style: italic;">JCAR <span style="color:var(--accent)">X</span></h1>
+            <button class="j-btn" onclick="setMode('timer')">GERİ SAYIM</button>
+            <button class="j-btn j-btn-outline" onclick="setMode('stopwatch')">KRONOMETRE</button>
+        </div>
+
+        <div id="step1" class="step">
+            <div class="x-badge">KOORDİNATLARI AYARLA</div>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="mI" class="j-input" placeholder="DK">
+                <input type="number" id="sI" class="j-input" placeholder="SN">
+            </div>
+            <button class="j-btn" onclick="go(2)">ONAYLA</button>
+        </div>
+
+        <div id="step2" class="step">
+            <div class="x-badge">GÖREV ADI</div>
+            <input type="text" id="taskIn" class="j-input" placeholder="HEDEF BELİRLE..." maxlength="12">
+            <button class="j-btn" onclick="ignite()">KONTAĞI ÇALIŞTIR</button>
+        </div>
+
+        <div id="step3" class="step">
+            <div id="hudLabel" class="x-badge">SİSTEM AKTİF</div>
+            <div id="display" class="x-timer">00:00:00</div>
+            <button class="j-btn j-btn-outline" onclick="abort()">GÖREVİ İPTAL ET</button>
+        </div>
+
+    </div>
+
+    <audio id="alarm"><source src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" type="audio/ogg"></audio>
+    <audio id="rain" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        let t = 0, engine = null, mode = 'timer', rainOn = false;
+        const alarm = document.getElementById('alarm');
+        const rain = document.getElementById('rain');
+
+        function setMode(m) {
+            mode = m;
+            m === 'stopwatch' ? go(2) : go(1);
+        }
+
+        function go(s) {
+            if(s === 2 && mode === 'timer') {
+                t = (parseInt(document.getElementById('mI').value)||0)*60 + (parseInt(document.getElementById('sI').value)||0);
+                if(t <= 0) return;
+            }
+            document.querySelectorAll('.step').forEach(e => e.classList.remove('active'));
+            document.getElementById('step' + s).classList.add('active');
+        }
+
+        function toggleRain() {
+            rainOn = !rainOn;
+            rainOn ? rain.play() : rain.pause();
+            document.getElementById('rBtn').innerText = rainOn ? "ÇEVRE SESİ: AKTİF" : "ÇEVRE SESİ: KAPALI";
+        }
+
+        function ignite() {
+            const objective = document.getElementById('taskIn').value || "X-ODAK";
+            document.getElementById('hudLabel').innerText = "TAKİP: " + objective.toUpperCase();
+            
+            const q = encodeURIComponent(objective);
+            ['tl','tr','bl','br'].forEach((p, i) => {
+                const img = document.getElementById('img-' + p);
+                img.src = `https://loremflickr.com/500/500/${q}?lock=${i+100}`;
+                img.onload = () => document.getElementById('p-' + p).classList.add('active');
+            });
+
+            go(3);
+            startEngine();
+        }
+
+        function startEngine() {
+            updateHUD();
+            engine = setInterval(() => {
+                if(mode === 'timer') {
+                    t--;
+                    if(t <= 5) document.getElementById('display').classList.add('danger');
+                    if(t <= 0) { 
+                        clearInterval(engine); 
+                        alarm.play(); 
+                        setTimeout(() => { alert("GÖREV TAMAMLANDI!"); abort(); }, 100);
+                    }
+                } else {
+                    t++;
+                }
+                updateHUD();
+            }, 1000);
+        }
+
+        function updateHUD() {
+            const h = Math.floor(t/3600).toString().padStart(2,'0');
+            const m = Math.floor((t%3600)/60).toString().padStart(2,'0');
+            const s = (t%60).toString().padStart(2,'0');
+            document.getElementById('display').innerText = `${h}:${m}:${s}`;
+        }
+
+        function abort() {
+            clearInterval(engine);
+            alarm.pause(); alarm.currentTime = 0;
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('display').classList.remove('danger');
+            t = 0; go(0);
+        }
+    </script>
+</body>
+</html>
+
